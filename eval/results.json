@@ -1,0 +1,475 @@
+{
+  "project": "SaaS Churn ROI \u2014 Calibrated Retention & LTV Decision Engine",
+  "version": "0.1.0",
+  "seed": 42,
+  "dataset": {
+    "n_accounts": 1200,
+    "n_months": 18,
+    "raw_account_month_rows": 15299,
+    "feature_mart_rows": 12055,
+    "feature_count": 22,
+    "segments": {
+      "Enterprise": 141,
+      "Mid-Market": 373,
+      "SMB": 686
+    },
+    "splits": {
+      "train_rows": 7607,
+      "train_months": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "train_churn_rate": 0.0488,
+      "cal_rows": 1474,
+      "cal_months": [
+        11,
+        12
+      ],
+      "cal_churn_rate": 0.0726,
+      "test_rows": 2443,
+      "test_months": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "test_churn_rate": 0.052,
+      "live_rows": 531,
+      "live_month": 17
+    },
+    "live_cohort_total_arr_usd": 23467362.17,
+    "live_cohort_expected_at_risk_arr_usd": 1254842.87
+  },
+  "expanding_window_cv": {
+    "n_folds": 5,
+    "folds": [
+      {
+        "train_max_month": 7,
+        "val_month": 8,
+        "train_rows": 5050,
+        "val_rows": 898,
+        "heuristic": {
+          "roc_auc": 0.8466,
+          "pr_auc": 0.3024,
+          "brier_score": 0.0507,
+          "ece": 0.0814,
+          "top_decile_lift": 4.9889
+        },
+        "logistic_regression": {
+          "roc_auc": 0.9374,
+          "pr_auc": 0.522,
+          "brier_score": 0.031,
+          "ece": 0.0206,
+          "top_decile_lift": 7.8087
+        },
+        "lightgbm": {
+          "roc_auc": 0.9392,
+          "pr_auc": 0.5983,
+          "brier_score": 0.0349,
+          "ece": 0.0348,
+          "top_decile_lift": 8.4594
+        }
+      },
+      {
+        "train_max_month": 8,
+        "val_month": 9,
+        "train_rows": 5948,
+        "val_rows": 852,
+        "heuristic": {
+          "roc_auc": 0.8655,
+          "pr_auc": 0.3513,
+          "brier_score": 0.0492,
+          "ece": 0.083,
+          "top_decile_lift": 5.2837
+        },
+        "logistic_regression": {
+          "roc_auc": 0.9117,
+          "pr_auc": 0.5874,
+          "brier_score": 0.0319,
+          "ece": 0.0136,
+          "top_decile_lift": 7.2651
+        },
+        "lightgbm": {
+          "roc_auc": 0.9451,
+          "pr_auc": 0.6441,
+          "brier_score": 0.0323,
+          "ece": 0.0245,
+          "top_decile_lift": 7.7054
+        }
+      },
+      {
+        "train_max_month": 9,
+        "val_month": 10,
+        "train_rows": 6800,
+        "val_rows": 807,
+        "heuristic": {
+          "roc_auc": 0.7898,
+          "pr_auc": 0.299,
+          "brier_score": 0.0506,
+          "ece": 0.0752,
+          "top_decile_lift": 4.0326
+        },
+        "logistic_regression": {
+          "roc_auc": 0.9214,
+          "pr_auc": 0.5949,
+          "brier_score": 0.0315,
+          "ece": 0.011,
+          "top_decile_lift": 7.5908
+        },
+        "lightgbm": {
+          "roc_auc": 0.9424,
+          "pr_auc": 0.6684,
+          "brier_score": 0.0325,
+          "ece": 0.0309,
+          "top_decile_lift": 7.5908
+        }
+      },
+      {
+        "train_max_month": 10,
+        "val_month": 11,
+        "train_rows": 7607,
+        "val_rows": 765,
+        "heuristic": {
+          "roc_auc": 0.9067,
+          "pr_auc": 0.5894,
+          "brier_score": 0.0476,
+          "ece": 0.0807,
+          "top_decile_lift": 6.9191
+        },
+        "logistic_regression": {
+          "roc_auc": 0.9219,
+          "pr_auc": 0.6943,
+          "brier_score": 0.0374,
+          "ece": 0.0124,
+          "top_decile_lift": 7.6287
+        },
+        "lightgbm": {
+          "roc_auc": 0.9541,
+          "pr_auc": 0.7909,
+          "brier_score": 0.0332,
+          "ece": 0.0282,
+          "top_decile_lift": 7.6287
+        }
+      },
+      {
+        "train_max_month": 11,
+        "val_month": 12,
+        "train_rows": 8372,
+        "val_rows": 709,
+        "heuristic": {
+          "roc_auc": 0.8492,
+          "pr_auc": 0.4872,
+          "brier_score": 0.0546,
+          "ece": 0.0641,
+          "top_decile_lift": 4.8951
+        },
+        "logistic_regression": {
+          "roc_auc": 0.9661,
+          "pr_auc": 0.7813,
+          "brier_score": 0.0326,
+          "ece": 0.0191,
+          "top_decile_lift": 7.8321
+        },
+        "lightgbm": {
+          "roc_auc": 0.9768,
+          "pr_auc": 0.8454,
+          "brier_score": 0.0272,
+          "ece": 0.0302,
+          "top_decile_lift": 9.0069
+        }
+      }
+    ],
+    "summary": {
+      "heuristic": {
+        "mean_roc_auc": 0.8516,
+        "std_roc_auc": 0.0376,
+        "mean_pr_auc": 0.4059,
+        "std_pr_auc": 0.1144,
+        "mean_brier_score": 0.0505,
+        "mean_ece": 0.0769
+      },
+      "logistic_regression": {
+        "mean_roc_auc": 0.9317,
+        "std_roc_auc": 0.0191,
+        "mean_pr_auc": 0.636,
+        "std_pr_auc": 0.0912,
+        "mean_brier_score": 0.0329,
+        "mean_ece": 0.0153
+      },
+      "lightgbm": {
+        "mean_roc_auc": 0.9515,
+        "std_roc_auc": 0.0136,
+        "mean_pr_auc": 0.7094,
+        "std_pr_auc": 0.0932,
+        "mean_brier_score": 0.032,
+        "mean_ece": 0.0297
+      }
+    }
+  },
+  "holdout_evaluation": {
+    "holdout_rows": 2443,
+    "holdout_churn_events": 127,
+    "holdout_churn_rate": 0.052,
+    "bootstrap_resamples": 1000,
+    "calibration_method": "isotonic",
+    "models": {
+      "heuristic": {
+        "display_name": "Heuristic Risk Score",
+        "metrics": {
+          "roc_auc": {
+            "point": 0.8626,
+            "ci_low": 0.8246,
+            "ci_high": 0.8968
+          },
+          "pr_auc": {
+            "point": 0.371,
+            "ci_low": 0.2901,
+            "ci_high": 0.4584
+          },
+          "brier_score": {
+            "point": 0.0467,
+            "ci_low": 0.0419,
+            "ci_high": 0.0517
+          },
+          "ece": {
+            "point": 0.0767,
+            "ci_low": 0.0694,
+            "ci_high": 0.0845
+          },
+          "top_decile_lift": {
+            "point": 5.8886,
+            "ci_low": 5.1093,
+            "ci_high": 6.7287
+          }
+        }
+      },
+      "logistic_regression": {
+        "display_name": "Regularized Logistic Regression",
+        "metrics": {
+          "roc_auc": {
+            "point": 0.9204,
+            "ci_low": 0.8896,
+            "ci_high": 0.9481
+          },
+          "pr_auc": {
+            "point": 0.6018,
+            "ci_low": 0.5187,
+            "ci_high": 0.6848
+          },
+          "brier_score": {
+            "point": 0.0302,
+            "ci_low": 0.025,
+            "ci_high": 0.0352
+          },
+          "ece": {
+            "point": 0.0077,
+            "ci_low": 0.0063,
+            "ci_high": 0.0161
+          },
+          "top_decile_lift": {
+            "point": 7.773,
+            "ci_low": 7.0811,
+            "ci_high": 8.4058
+          }
+        }
+      },
+      "lightgbm_uncalibrated": {
+        "display_name": "LightGBM (Uncalibrated, Weighted)",
+        "metrics": {
+          "roc_auc": {
+            "point": 0.9473,
+            "ci_low": 0.9265,
+            "ci_high": 0.9659
+          },
+          "pr_auc": {
+            "point": 0.7083,
+            "ci_low": 0.6352,
+            "ci_high": 0.7807
+          },
+          "brier_score": {
+            "point": 0.0307,
+            "ci_low": 0.0261,
+            "ci_high": 0.0352
+          },
+          "ece": {
+            "point": 0.0304,
+            "ci_low": 0.0241,
+            "ci_high": 0.0373
+          },
+          "top_decile_lift": {
+            "point": 7.616,
+            "ci_low": 7.0592,
+            "ci_high": 8.443
+          }
+        }
+      },
+      "lightgbm_calibrated": {
+        "display_name": "LightGBM + Isotonic Calibration",
+        "metrics": {
+          "roc_auc": {
+            "point": 0.9464,
+            "ci_low": 0.9271,
+            "ci_high": 0.9638
+          },
+          "pr_auc": {
+            "point": 0.6719,
+            "ci_low": 0.5979,
+            "ci_high": 0.7483
+          },
+          "brier_score": {
+            "point": 0.027,
+            "ci_low": 0.0222,
+            "ci_high": 0.0318
+          },
+          "ece": {
+            "point": 0.0139,
+            "ci_low": 0.0092,
+            "ci_high": 0.0209
+          },
+          "top_decile_lift": {
+            "point": 7.616,
+            "ci_low": 7.1114,
+            "ci_high": 8.4304
+          }
+        }
+      }
+    },
+    "reliability_bins": [
+      {
+        "bin_range": "0.0-0.1",
+        "count": 2211,
+        "mean_predicted": 0.0082,
+        "observed_rate": 0.0136
+      },
+      {
+        "bin_range": "0.1-0.2",
+        "count": 3,
+        "mean_predicted": 0.1605,
+        "observed_rate": 0.0
+      },
+      {
+        "bin_range": "0.2-0.3",
+        "count": 85,
+        "mean_predicted": 0.2353,
+        "observed_rate": 0.1647
+      },
+      {
+        "bin_range": "0.3-0.4",
+        "count": 10,
+        "mean_predicted": 0.3367,
+        "observed_rate": 0.2
+      },
+      {
+        "bin_range": "0.4-0.5",
+        "count": 43,
+        "mean_predicted": 0.453,
+        "observed_rate": 0.2558
+      },
+      {
+        "bin_range": "0.5-0.6",
+        "count": 11,
+        "mean_predicted": 0.5549,
+        "observed_rate": 0.5455
+      },
+      {
+        "bin_range": "0.6-0.7",
+        "count": 23,
+        "mean_predicted": 0.615,
+        "observed_rate": 0.5652
+      },
+      {
+        "bin_range": "0.9-1.0",
+        "count": 57,
+        "mean_predicted": 0.9753,
+        "observed_rate": 0.8947
+      }
+    ]
+  },
+  "roi_policy_benchmark": {
+    "n_months": 4,
+    "monthly_budget_cap_usd": 22000.0,
+    "total_budget_cap_usd": 88000.0,
+    "monthly_csm_capacity": 28,
+    "total_expected_at_risk_arr_usd": 4741771.37,
+    "policy_config": {
+      "budget_usd": 22000.0,
+      "max_csm_cases": 28,
+      "csm_unit_cost": 650.0,
+      "csm_save_lift": 0.34,
+      "discount_rate": 0.12,
+      "discount_admin_cost": 200.0,
+      "discount_save_lift": 0.5,
+      "heuristic_threshold": 0.42
+    },
+    "policies": [
+      {
+        "policy_key": "no_intervention",
+        "policy_name": "No Intervention",
+        "accounts_targeted": 0,
+        "csm_outreach_count": 0,
+        "discount_offer_count": 0,
+        "total_spend_usd": 0.0,
+        "expected_gross_saved_arr_usd": 0.0,
+        "expected_net_retained_arr_usd": 0.0,
+        "expected_roi_multiple": 0.0,
+        "realized_gross_saved_arr_usd": 0.0,
+        "realized_net_retained_arr_usd": 0.0,
+        "realized_roi_multiple": 0.0
+      },
+      {
+        "policy_key": "heuristic_rules",
+        "policy_name": "Heuristic Rules",
+        "accounts_targeted": 105,
+        "csm_outreach_count": 105,
+        "discount_offer_count": 0,
+        "total_spend_usd": 68250.0,
+        "expected_gross_saved_arr_usd": 434891.66,
+        "expected_net_retained_arr_usd": 366641.66,
+        "expected_roi_multiple": 5.37,
+        "realized_gross_saved_arr_usd": 337326.81,
+        "realized_net_retained_arr_usd": 269076.81,
+        "realized_roi_multiple": 3.94
+      },
+      {
+        "policy_key": "top_k_churn_risk",
+        "policy_name": "Top-K Churn Risk (Ignoring ARR)",
+        "accounts_targeted": 121,
+        "csm_outreach_count": 112,
+        "discount_offer_count": 9,
+        "total_spend_usd": 86681.67,
+        "expected_gross_saved_arr_usd": 1052612.78,
+        "expected_net_retained_arr_usd": 965931.11,
+        "expected_roi_multiple": 11.14,
+        "realized_gross_saved_arr_usd": 914519.54,
+        "realized_net_retained_arr_usd": 827837.87,
+        "realized_roi_multiple": 9.55
+      },
+      {
+        "policy_key": "expected_value_optimizer",
+        "policy_name": "Expected-Value MILP Optimizer",
+        "accounts_targeted": 125,
+        "csm_outreach_count": 112,
+        "discount_offer_count": 13,
+        "total_spend_usd": 87327.37,
+        "expected_gross_saved_arr_usd": 1303495.69,
+        "expected_net_retained_arr_usd": 1216168.32,
+        "expected_roi_multiple": 13.93,
+        "realized_gross_saved_arr_usd": 1086177.9,
+        "realized_net_retained_arr_usd": 998850.53,
+        "realized_roi_multiple": 11.44
+      }
+    ],
+    "incremental_lift": {
+      "expected_net_arr_vs_top_k_usd": 250237.21,
+      "expected_net_arr_vs_heuristic_usd": 849526.66,
+      "realized_net_arr_vs_top_k_usd": 171012.66,
+      "realized_net_arr_vs_heuristic_usd": 729773.72
+    }
+  }
+}

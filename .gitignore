@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local artifacts & generated databases
+artifacts/
+*.duckdb
+*.duckdb.wal
+*.parquet
+*.pkl
+*.joblib
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+*.log

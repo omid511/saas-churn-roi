@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaaS Churn ROI — Calibrated Retention &amp; LTV Decision Engine</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-alt: #172033;
+      --border: #1f2d47;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --indigo: #818cf8;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #13223c 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 span.logo-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--emerald));
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+      display: inline-block;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 3px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .val-emerald { color: var(--emerald); }
+    .val-accent { color: var(--accent); }
+    .val-amber { color: var(--amber); }
+    .val-rose { color: var(--rose); }
+
+    .section-title {
+      font-size: 1.08rem;
+      font-weight: 650;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .slider-group {
+      margin-bottom: 14px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      margin-bottom: 5px;
+    }
+
+    .slider-header strong {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .policy-bar-row {
+      margin-bottom: 14px;
+    }
+
+    .policy-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 5px;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .sim-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sim-mini {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .sim-mini .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .sim-mini .num { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    tr.highlight-row {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .badge-Critical { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
+    .badge-High { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge-Medium { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .badge-Low { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+
+    .act-csm { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.45); }
+    .act-discount { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .act-none { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    select, input[type="number"], button {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border: none;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary:hover { filter: brightness(1.08); }
+
+    .shap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 260px;
+    }
+
+    .shap-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.78rem;
+    }
+
+    .shap-row-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .shap-bar-bg {
+      height: 5px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .shap-bar-risk { height: 100%; background: var(--rose); border-radius: 999px; }
+    .shap-bar-prot { height: 100%; background: var(--emerald); border-radius: 999px; }
+
+    .table-wrap { overflow-x: auto; }
+
+    .scorer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field-box label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field-box input, .field-box select { width: 100%; }
+
+    .score-result-box {
+      margin-top: 14px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: none;
+    }
+
+    .mb-24 { margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1><span class="logo-dot"></span>SaaS Churn ROI</h1>
+        <p>Calibrated Retention &amp; LTV Decision Engine &mdash; Point-in-Time DuckDB Mart &bull; Temporal Isotonic Calibration &bull; TreeSHAP &bull; MILP ROI Optimizer</p>
+      </div>
+      <div class="status-pill" id="health-pill">Loading model telemetry...</div>
+    </header>
+
+    <!-- KPI Row -->
+    <section class="grid-kpi">
+      <div class="card">
+        <div class="kpi-label">Active Portfolio At-Risk ARR (30d)</div>
+        <div class="kpi-value val-rose" id="kpi-at-risk">--</div>
+        <div class="kpi-sub" id="kpi-portfolio-sub">Calibrated expected churn exposure</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">MILP Optimal Net Retained ARR</div>
+        <div class="kpi-value val-emerald" id="kpi-opt-net">--</div>
+        <div class="kpi-sub" id="kpi-opt-roi">Under current budget &amp; CSM capacity</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Incremental Lift vs. Top-K Churn Risk</div>
+        <div class="kpi-value val-accent" id="kpi-lift-topk">--</div>
+        <div class="kpi-sub" id="kpi-lift-heur">Value of ARR-aware MILP optimization</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Out-of-Time Holdout ROC-AUC / ECE</div>
+        <div class="kpi-value val-amber" id="kpi-auc-ece">--</div>
+        <div class="kpi-sub" id="kpi-holdout-sub">Strictly temporal holdout (months 13&ndash;16)</div>
+      </div>
+    </section>
+
+    <!-- What-If Retention Simulator -->
+    <section class="two-col">
+      <div class="card">
+        <div class="section-title">Interactive What-If Retention Simulator</div>
+        <div class="section-sub">Adjust budget, CSM capacity, and intervention economics to re-solve exact MILP allocation live via <code>POST /api/simulate</code>.</div>
+
+        <div class="slider-group">
+          <div class="slider-header"><span>Monthly Retention Budget</span><strong id="lbl-budget">$22,000</strong></div>
+          <input id="sl-budget" type="range" min="2000" max="80000" step="1000" value="22000" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Monthly CSM Capacity (Accounts)</span><strong id="lbl-csm-cap">28</strong></div>
+          <input id="sl-csm-cap" type="range" min="0" max="100" step="2" value="28" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Discount Offer Rate (% of ARR)</span><strong id="lbl-disc-rate">12%</strong></div>
+          <input id="sl-disc-rate" type="range" min="5" max="25" step="1" value="12" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>CSM Outreach Save Lift</span><strong id="lbl-csm-lift">34%</strong></div>
+          <input id="sl-csm-lift" type="range" min="15" max="60" step="1" value="34" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>Discount Offer Save Lift</span><strong id="lbl-disc-lift">50%</strong></div>
+          <input id="sl-disc-lift" type="range" min="20" max="75" step="1" value="50" />
+        </div>
+
+        <div class="sim-summary-strip">
+          <div class="sim-mini">
+            <div class="lbl">CSM Cases Used</div>
+            <div class="num val-accent" id="sim-csm-used">--</div>
+          </div>
+          <div class="sim-mini">
+            <div class="lbl">Discount Offers</div>
+            <div class="num val-emerald" id="sim-disc-used">--</div>
+          </div>
+          <div class="sim-mini">
+            <div class="lbl">Budget Utilized</div>
+            <div class="num" id="sim-spend-used">--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Live Policy Comparison (Expected Net Retained ARR)</div>
+        <div class="section-sub">Comparing identical monthly budget &amp; CSM capacity across 4 decision policies on the active cohort.</div>
+        <div id="policy-bars"></div>
+        <div class="table-wrap" style="margin-top: 14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Policy</th>
+                <th>Targeted</th>
+                <th>Spend</th>
+                <th>Exp. Net ARR</th>
+                <th>Net ROI</th>
+              </tr>
+            </thead>
+            <tbody id="sim-policy-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model Benchmark Table -->
+    <section class="card mb-24">
+      <div class="section-title">Out-of-Time Temporal Holdout Model Benchmark (95% Bootstrap CIs)</div>
+      <div class="section-sub">Evaluated on strictly future holdout snapshots (months 13&ndash;16) after training on months 3&ndash;10 and isotonic probability calibration on months 11&ndash;12.</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>ROC-AUC (95% CI)</th>
+              <th>PR-AUC (95% CI)</th>
+              <th>Brier Score (95% CI)</th>
+              <th>ECE (95% CI)</th>
+              <th>Top-Decile Lift</th>
+            </tr>
+          </thead>
+          <tbody id="model-metrics-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Live Account Queue with Inline TreeSHAP Drivers -->
+    <section class="card mb-24">
+      <div class="section-title">
+        <span>High-Risk Account Queue &amp; Inline TreeSHAP Drivers</span>
+      </div>
+      <div class="section-sub">Inspectable active accounts ranked by Expected At-Risk ARR with calibrated churn probability, MILP-optimal action, and plain-English TreeSHAP risk/protective factors.</div>
+
+      <div class="filters">
+        <select id="flt-segment">
+          <option value="all">All Segments</option>
+          <option value="Enterprise">Enterprise</option>
+          <option value="Mid-Market">Mid-Market</option>
+          <option value="SMB">SMB</option>
+        </select>
+        <select id="flt-tier">
+          <option value="all">All Risk Tiers</option>
+          <option value="Critical">Critical</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+        <select id="flt-sort">
+          <option value="expected_at_risk_arr_usd">Sort: Expected At-Risk ARR</option>
+          <option value="expected_net_retained_arr_usd">Sort: Optimal Net Retained ARR</option>
+          <option value="churn_prob">Sort: Churn Probability</option>
+          <option value="arr_usd">Sort: Account ARR</option>
+        </select>
+        <span id="queue-count" style="color: var(--muted); font-size: 0.84rem; margin-left: auto;"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Account</th>
+              <th>ARR / Renewal</th>
+              <th>Churn Risk</th>
+              <th>Optimal Action</th>
+              <th>TreeSHAP Drivers (Red = Risk, Green = Protective)</th>
+            </tr>
+          </thead>
+          <tbody id="accounts-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Single-Account Real-Time Scorer -->
+    <section class="card">
+      <div class="section-title">Real-Time Account Scorer &amp; TreeSHAP Sandbox</div>
+      <div class="section-sub">Test any hypothetical account live via <code>POST /api/score</code> to inspect calibrated churn probability, optimal action, and TreeSHAP attributions.</div>
+
+      <div class="scorer-grid">
+        <div class="field-box">
+          <label>Segment</label>
+          <select id="sc-segment">
+            <option value="Enterprise">Enterprise</option>
+            <option value="Mid-Market">Mid-Market</option>
+            <option value="SMB">SMB</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label>ARR ($)</label>
+          <input id="sc-arr" type="number" value="165000" step="5000" />
+        </div>
+        <div class="field-box">
+          <label>60d Usage Delta (e.g. -0.38)</label>
+          <input id="sc-usage60" type="number" value="-0.38" step="0.05" />
+        </div>
+        <div class="field-box">
+          <label>Seat Utilization (0.05&ndash;1.0)</label>
+          <input id="sc-util" type="number" value="0.36" step="0.05" />
+        </div>
+        <div class="field-box">
+          <label>Billing Failures (90d)</label>
+          <input id="sc-billing" type="number" value="2" min="0" max="6" />
+        </div>
+        <div class="field-box">
+          <label>SLA Breaches (90d)</label>
+          <input id="sc-sla" type="number" value="3" min="0" max="15" />
+        </div>
+        <div class="field-box">
+          <label>Months to Renewal</label>
+          <input id="sc-renewal" type="number" value="1" min="0" max="24" />
+        </div>
+        <div class="field-box">
+          <label>NPS Score (-100..100)</label>
+          <input id="sc-nps" type="number" value="-18" min="-100" max="100" />
+        </div>
+      </div>
+
+      <button class="primary" id="btn-score">Score &amp; Explain Account</button>
+
+      <div class="score-result-box" id="score-result"></div>
+    </section>
+  </div>
+
+  <script>
+    const fmtUSD = (v) => "$" + Math.round(v).toLocaleString("en-US");
+    const fmtPct = (v) => (v * 100).toFixed(1) + "%";
+    const fmtCI = (m) => `${m.point.toFixed(4)} <span style="color:#94a3b8;font-size:0.78rem">[${m.ci_low.toFixed(4)}, ${m.ci_high.toFixed(4)}]</span>`;
+
+    let simDebounce = null;
+
+    function actionBadge(act) {
+      if (act === "csm_outreach") return '<span class="badge act-csm">CSM Outreach</span>';
+      if (act === "discount_offer") return '<span class="badge act-discount">Discount Offer</span>';
+      return '<span class="badge act-none">Monitor (None)</span>';
+    }
+
+    function renderShapBars(risks, protectives) {
+      const all = [...(risks || []).slice(0, 3), ...(protectives || []).slice(0, 2)];
+      if (!all.length) return '<span style="color:#94a3b8">No material drivers</span>';
+      const maxAbs = Math.max(...all.map((d) => Math.abs(d.shap_log_odds)), 0.25);
+      return '<div class="shap-list">' + all.map((d) => {
+        const w = Math.min(100, Math.round((Math.abs(d.shap_log_odds) / maxAbs) * 100));
+        const isRisk = d.direction === "risk";
+        const sign = d.shap_log_odds > 0 ? "+" : "";
+        return `
+          <div class="shap-item">
+            <div class="shap-row-head">
+              <span>${d.label}</span>
+              <span style="color:${isRisk ? "#fda4af" : "#6ee7b7"};font-variant-numeric:tabular-nums">${sign}${d.shap_log_odds.toFixed(2)}</span>
+            </div>
+            <div class="shap-bar-bg">
+              <div class="${isRisk ? "shap-bar-risk" : "shap-bar-prot"}" style="width:${w}%"></div>
+            </div>
+          </div>`;
+      }).join("") + "</div>";
+    }
+
+    async function loadHealthAndMetrics() {
+      const [hRes, mRes] = await Promise.all([fetch("/health"), fetch("/api/metrics")]);
+      const health = await hRes.json();
+      const metrics = await mRes.json();
+
+      document.getElementById("health-pill").textContent =
+        `Model Online • ${health.live_accounts} Active Accounts • ROC-AUC ${health.holdout_roc_auc.toFixed(3)}`;
+
+      const lgbm = metrics.holdout_evaluation.models.lightgbm_calibrated.metrics;
+      document.getElementById("kpi-auc-ece").textContent =
+        `${lgbm.roc_auc.point.toFixed(3)} / ${lgbm.ece.point.toFixed(4)}`;
+      document.getElementById("kpi-holdout-sub").textContent =
+        `${metrics.holdout_evaluation.holdout_rows.toLocaleString()} holdout rows • ${lgbm.top_decile_lift.point.toFixed(2)}x top-decile lift`;
+
+      const order = ["heuristic", "logistic_regression", "lightgbm_uncalibrated", "lightgbm_calibrated"];
+      const tbody = document.getElementById("model-metrics-tbody");
+      tbody.innerHTML = order.map((key) => {
+        const entry = metrics.holdout_evaluation.models[key];
+        const m = entry.metrics;
+        const hi = key === "lightgbm_calibrated" ? ' class="highlight-row"' : "";
+        return `
+          <tr${hi}>
+            <td><strong>${entry.display_name}</strong></td>
+            <td>${fmtCI(m.roc_auc)}</td>
+            <td>${fmtCI(m.pr_auc)}</td>
+            <td>${fmtCI(m.brier_score)}</td>
+            <td>${fmtCI(m.ece)}</td>
+            <td><strong>${m.top_decile_lift.point.toFixed(2)}x</strong></td>
+          </tr>`;
+      }).join("");
+    }
+
+    async function runSimulation() {
+      const budget = Number(document.getElementById("sl-budget").value);
+      const csmCap = Number(document.getElementById("sl-csm-cap").value);
+      const discRate = Number(document.getElementById("sl-disc-rate").value) / 100.0;
+      const csmLift = Number(document.getElementById("sl-csm-lift").value) / 100.0;
+      const discLift = Number(document.getElementById("sl-disc-lift").value) / 100.0;
+
+      document.getElementById("lbl-budget").textContent = fmtUSD(budget);
+      document.getElementById("lbl-csm-cap").textContent = String(csmCap);
+      document.getElementById("lbl-disc-rate").textContent = Math.round(discRate * 100) + "%";
+      document.getElementById("lbl-csm-lift").textContent = Math.round(csmLift * 100) + "%";
+      document.getElementById("lbl-disc-lift").textContent = Math.round(discLift * 100) + "%";
+
+      const res = await fetch("/api/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          budget_usd: budget,
+          max_csm_cases: csmCap,
+          discount_rate: discRate,
+          csm_save_lift: csmLift,
+          discount_save_lift: discLift,
+        }),
+      });
+      const sim = await res.json();
+
+      document.getElementById("kpi-at-risk").textContent = fmtUSD(sim.total_expected_at_risk_arr_usd);
+      const rev = sim.policies.find((p) => p.policy_key === "expected_value_optimizer");
+      document.getElementById("kpi-opt-net").textContent = fmtUSD(rev.expected_net_retained_arr_usd);
+      document.getElementById("kpi-opt-roi").textContent =
+        `${rev.expected_roi_multiple.toFixed(2)}x net ROI on ${fmtUSD(rev.total_spend_usd)} spend`;
+      document.getElementById("kpi-lift-topk").textContent =
+        "+" + fmtUSD(sim.incremental_lift.expected_net_arr_vs_top_k_usd);
+      document.getElementById("kpi-lift-heur").textContent =
+        `+${fmtUSD(sim.incremental_lift.expected_net_arr_vs_heuristic_usd)} vs. Heuristic Rules`;
+
+      document.getElementById("sim-csm-used").textContent = `${rev.csm_outreach_count} / ${csmCap}`;
+      document.getElementById("sim-disc-used").textContent = String(rev.discount_offer_count);
+      document.getElementById("sim-spend-used").textContent = fmtUSD(rev.total_spend_usd);
+
+      const maxNet = Math.max(...sim.policies.map((p) => Math.max(0, p.expected_net_retained_arr_usd)), 1);
+      const colors = {
+        no_intervention: "#64748b",
+        heuristic_rules: "#f59e0b",
+        top_k_churn_risk: "#818cf8",
+        expected_value_optimizer: "#10b981",
+      };
+
+      document.getElementById("policy-bars").innerHTML = sim.policies.map((p) => {
+        const pct = Math.max(0, Math.round((p.expected_net_retained_arr_usd / maxNet) * 100));
+        return `
+          <div class="policy-bar-row">
+            <div class="policy-bar-meta">
+              <span>${p.policy_name}</span>
+              <strong>${fmtUSD(p.expected_net_retained_arr_usd)}</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%;background:${colors[p.policy_key]}"></div>
+            </div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("sim-policy-tbody").innerHTML = sim.policies.map((p) => {
+        const hi = p.policy_key === "expected_value_optimizer" ? ' class="highlight-row"' : "";
+        return `
+          <tr${hi}>
+            <td><strong>${p.policy_name}</strong></td>
+            <td>${p.accounts_targeted} (${p.csm_outreach_count} CSM / ${p.discount_offer_count} Disc)</td>
+            <td>${fmtUSD(p.total_spend_usd)}</td>
+            <td class="${p.expected_net_retained_arr_usd >= 0 ? "val-emerald" : "val-rose"}"><strong>${fmtUSD(p.expected_net_retained_arr_usd)}</strong></td>
+            <td>${p.expected_roi_multiple.toFixed(2)}x</td>
+          </tr>`;
+      }).join("");
+    }
+
+    async function loadAccounts() {
+      const seg = document.getElementById("flt-segment").value;
+      const tier = document.getElementById("flt-tier").value;
+      const sort = document.getElementById("flt-sort").value;
+      const res = await fetch(`/api/accounts?segment=${encodeURIComponent(seg)}&risk_tier=${encodeURIComponent(tier)}&sort_by=${encodeURIComponent(sort)}&limit=25`);
+      const data = await res.json();
+
+      document.getElementById("queue-count").textContent =
+        `Showing ${data.returned} of ${data.total_matching} matching active accounts`;
+
+      document.getElementById("accounts-tbody").innerHTML = data.accounts.map((a) => `
+        <tr>
+          <td>
+            <strong>${a.company_name}</strong><br />
+            <span style="color:#94a3b8;font-size:0.78rem">${a.account_id} &bull; ${a.segment}</span>
+          </td>
+          <td>
+            <strong>${fmtUSD(a.arr_usd)}</strong><br />
+            <span style="color:#94a3b8;font-size:0.78rem">Renews in ${a.months_to_renewal} mo</span>
+          </td>
+          <td>
+            <span class="badge badge-${a.risk_tier}">${a.risk_tier} (${fmtPct(a.churn_prob)})</span><br />
+            <span style="color:#94a3b8;font-size:0.78rem">At-Risk: ${fmtUSD(a.expected_at_risk_arr_usd)}</span>
+          </td>
+          <td>
+            ${actionBadge(a.recommended_action)}<br />
+            <span style="color:#94a3b8;font-size:0.78rem">Net EV: ${fmtUSD(a.expected_net_retained_arr_usd)}</span>
+          </td>
+          <td>${renderShapBars(a.top_risk_drivers, a.top_protective_factors)}</td>
+        </tr>`).join("");
+    }
+
+    async function scoreCustomAccount() {
+      const payload = {
+        segment: document.getElementById("sc-segment").value,
+        arr_usd: Number(document.getElementById("sc-arr").value),
+        usage_delta_60d: Number(document.getElementById("sc-usage60").value),
+        usage_delta_30d: Number(document.getElementById("sc-usage60").value) * 0.6,
+        usage_delta_90d: Number(document.getElementById("sc-usage60").value) * 1.1,
+        seat_utilization_ratio: Number(document.getElementById("sc-util").value),
+        billing_failures_90d: Number(document.getElementById("sc-billing").value),
+        sla_breaches_90d: Number(document.getElementById("sc-sla").value),
+        months_to_renewal: Number(document.getElementById("sc-renewal").value),
+        nps_score: Number(document.getElementById("sc-nps").value),
+      };
+      const res = await fetch("/api/score", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const r = await res.json();
+      const box = document.getElementById("score-result");
+      box.style.display = "block";
+      box.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin-bottom:12px;">
+          <div>
+            <div style="font-size:0.76rem;color:#94a3b8;text-transform:uppercase">Calibrated 30d Churn Risk</div>
+            <div style="font-size:1.35rem;font-weight:700">${fmtPct(r.calibrated_churn_prob)} <span class="badge badge-${r.risk_tier}">${r.risk_tier}</span></div>
+          </div>
+          <div>
+            <div style="font-size:0.76rem;color:#94a3b8;text-transform:uppercase">Expected At-Risk ARR</div>
+            <div style="font-size:1.35rem;font-weight:700;color:#fda4af">${fmtUSD(r.expected_at_risk_arr_usd)}</div>
+          </div>
+          <div>
+            <div style="font-size:0.76rem;color:#94a3b8;text-transform:uppercase">Optimal Action &amp; Net EV</div>
+            <div>${actionBadge(r.recommended_action)} <strong style="color:#6ee7b7;margin-left:6px">${fmtUSD(r.expected_net_retained_arr_usd)}</strong></div>
+          </div>
+        </div>
+        ${renderShapBars(r.explanation.top_risk_drivers, r.explanation.top_protective_factors)}
+      `;
+    }
+
+    ["sl-budget", "sl-csm-cap", "sl-disc-rate", "sl-csm-lift", "sl-disc-lift"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        clearTimeout(simDebounce);
+        simDebounce = setTimeout(runSimulation, 80);
+      });
+    });
+
+    ["flt-segment", "flt-tier", "flt-sort"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", loadAccounts);
+    });
+    document.getElementById("btn-score").addEventListener("click", scoreCustomAccount);
+
+    (async () => {
+      await loadHealthAndMetrics();
+      await runSimulation();
+      await loadAccounts();
+    })();
+  </script>
+</body>
+</html>
