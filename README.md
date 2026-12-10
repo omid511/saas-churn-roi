@@ -11,9 +11,9 @@ Score churn risk, inspect account-level drivers, and allocate outreach under a m
 
 ## Demo
 
-[![A budget-constrained retention allocation and its simulated inputs](docs/demo.webp)](https://github.com/omid511/saas-churn-roi/releases/download/v0.1.0/demo.mp4)
+[![A budget-constrained retention allocation and its simulated inputs](docs/demo.webp)](https://github.com/omid511/saas-churn-roi/releases/download/v0.1.1/demo.mp4)
 
-[Watch the demo (MP4)](https://github.com/omid511/saas-churn-roi/releases/download/v0.1.0/demo.mp4)
+[Watch the demo (MP4)](https://github.com/omid511/saas-churn-roi/releases/download/v0.1.1/demo.mp4)
 
 ---
 
