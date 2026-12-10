@@ -1,17 +1,19 @@
-# SaaS Churn ROI — Calibrated Retention & LTV Decision Engine
+# SaaS Retention Decisions
 
 [![CI](https://github.com/omid511/saas-churn-roi/actions/workflows/ci.yml/badge.svg)](https://github.com/omid511/saas-churn-roi/actions/workflows/ci.yml)
 [![CD](https://github.com/omid511/saas-churn-roi/actions/workflows/cd.yml/badge.svg)](https://github.com/omid511/saas-churn-roi/actions/workflows/cd.yml)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**SaaS Churn ROI** is an end-to-end B2B SaaS churn risk and revenue retention decision engine. It transforms strictly point-in-time DuckDB SQL telemetry into temporally calibrated churn probabilities, plain-English TreeSHAP account risk drivers, and exact dollar-optimal retention actions (`none`, `csm_outreach`, `discount_offer`) via HiGHS MILP under monthly budget and CSM capacity limits.
+Score churn risk, inspect account-level drivers, and allocate outreach under a monthly budget and staffing cap. The demo uses a generated SaaS cohort and simulated intervention effects, not customer data or measured retention lift.
 
 ---
 
 ## Demo
 
-> *Demo walkthrough video / GIF coming soon — interactive budget & CSM capacity what-if sliders, real-time MILP Net Retained ARR policy comparison, filterable high-risk queue, and inline TreeSHAP account risk drivers.*
+[![A budget-constrained retention allocation and its simulated inputs](docs/demo.webp)](https://github.com/omid511/saas-churn-roi/releases/download/v0.1.0/demo.mp4)
+
+[Watch the demo (MP4)](https://github.com/omid511/saas-churn-roi/releases/download/v0.1.0/demo.mp4)
 
 ---
 
@@ -48,7 +50,7 @@ flowchart LR
 
 ## Measured Out-of-Time Benchmarks
 
-All numbers below are reproduced directly from [`eval/results.json`](eval/results.json) (`seed=42`, 1,000 bootstrap resamples).
+These results come from the generated cohort in [`eval/results.json`](eval/results.json) (`seed=42`, 1,000 bootstrap resamples). The temporal holdout evaluates predictions; the policy simulation assumes treatment effects rather than estimating them from actual interventions.
 
 ### Dataset & Strictly Temporal Partition
 
@@ -82,18 +84,18 @@ All numbers below are reproduced directly from [`eval/results.json`](eval/result
 
 ### Holdout Retention ROI Policy Benchmark (Months 13–16)
 
-All four policies operate under identical monthly constraints (`$22,000/mo` budget cap = `$88,000` over 4 holdout months; `28 CSM cases/mo`; CSM cost `$650` with `34%` save lift; Discount `12% ARR + $200` with `50%` save lift). **Realized Net Retained ARR** is evaluated strictly against observed holdout churn events (`y_true`) and account-level treatment sensitivity (never exposed to the ML models).
+All four policies use the same $22,000 monthly budget and 28-case monthly CSM cap. The simulated net ARR and ROI use generated churn labels and treatment sensitivities, withheld from the predictors; these are not observed business outcomes.
 
-| Retention Policy | Accounts Targeted (CSM / Discount) | Total Spend | Expected Net Retained ARR | Expected Net ROI | Realized Net Retained ARR | Realized Net ROI |
+| Retention Policy | Accounts Targeted (CSM / Discount) | Total Spend | Expected Net Retained ARR | Expected Net ROI | Simulated Net Retained ARR | Simulated Net ROI |
 | :--- | :---: | ---: | ---: | ---: | ---: | ---: |
 | No Intervention | 0 (`0 / 0`) | `$0` | `$0` | `0.00x` | `$0` | `0.00x` |
 | Heuristic Rules | 105 (`105 / 0`) | `$68,250` | `$366,642` | `5.37x` | `$269,077` | `3.94x` |
 | Top-K Churn Risk (Ignoring ARR) | 121 (`112 / 9`) | `$86,682` | `$965,931` | `11.14x` | `$827,838` | `9.55x` |
 | **Expected-Value MILP Optimizer** | **125 (`112 / 13`)** | **`$87,327`** | **`$1,216,168`** | **`13.93x`** | **`$998,851`** | **`11.44x`** |
 
-**Incremental Business Impact (Same Budget & CSM Capacity):**
-- **vs. Top-K Churn Risk (Ignoring ARR):** `+$250,237` Expected Net Retained ARR (**`+$171,013` / +20.7% Realized Net Retained ARR**)
-- **vs. Heuristic Rules:** `+$849,527` Expected Net Retained ARR (**`+$729,774` / +271.2% Realized Net Retained ARR**)
+**Simulated impact at the same budget and staffing cap:**
+- **vs. Top-K Churn Risk:** +$171,013 simulated net retained ARR (+20.7%).
+- **vs. Heuristic Rules:** +$729,774 simulated net retained ARR (+271.2%).
 
 ---
 
@@ -169,14 +171,14 @@ Pull the published container image directly from GitHub Container Registry:
 
 ```bash
 docker pull ghcr.io/omid511/saas-churn-roi:latest
-docker run --rm -p 8000:8000 ghcr.io/omid511/saas-churn-roi:latest
+docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/omid511/saas-churn-roi:latest
 ```
 
 Or build locally:
 
 ```bash
 docker build -t saas-churn-roi .
-docker run --rm -p 8000:8000 saas-churn-roi
+docker run --rm -p 127.0.0.1:8000:8000 saas-churn-roi
 ```
 
 ---
